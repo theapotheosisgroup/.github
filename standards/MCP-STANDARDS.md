@@ -9,6 +9,7 @@ Rules for TAG's Model Context Protocol (MCP) servers: who owns which tools, how 
 | Client-facing discovery, OAuth protected-resource metadata, client authentication and audience validation, routing, tool catalogue composition, tool exposure policy, request correlation | `tag-mcp` |
 | TAG Back Office tools (Finance, People, Governance) | `tag-mcp`. This is a deliberate exception to [principle 7](ARCHITECTURE.md#principles): the tools move to `tag-mcp` and call `tag-backoffice` through its published API. |
 | Accounting-provider tools | `tag-mcp` (**Proposed**; the split is settled when the connectors and MCP phases land). Provider credentials and provider calls stay in `tag-connectors`. |
+| Knowledge tools: the MCP server agents read the organization's knowledge from and contribute to | `tag-knowledge` (**Proposed but not implemented**). The knowledge is kept in the Open Knowledge Format (OKF). |
 | aletia tools | `aletia`. TAG reaches them as an external, published MCP server. |
 
 Whatever server hosts a tool:

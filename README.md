@@ -19,21 +19,31 @@ flowchart LR
   backoffice[tag-backoffice<br/>business execution]
   agents[tag-agents<br/>agent execution]
   connectors[tag-connectors<br/>external integrations]
+  knowledge[tag-knowledge<br/>the organization's knowledge]
   skills[tag-skills<br/>portable skills]
   mcp[tag-mcp<br/>client-facing MCP]
+  gateway[tag-agent-gateway<br/>agent gateway]
   platform[tag-platform<br/>infrastructure]
   aletia[aletia<br/>standalone trust product]
 
   harness --> backoffice
   harness --> mcp
+  harness --> gateway
   harness -. published APIs .-> aletia
   backoffice --> connectors
   backoffice --> agents
+  backoffice --> knowledge
+  backoffice --> gateway
   backoffice -. published APIs .-> aletia
   agents --> connectors
+  agents --> knowledge
+  agents --> gateway
+  gateway --> connectors
+  gateway -. published APIs .-> aletia
   mcp --> backoffice
+  mcp --> knowledge
   skills -. refer to .-> mcp
-  platform -. deploys .-> harness & backoffice & agents & connectors & mcp
+  platform -. deploys .-> harness & backoffice & agents & connectors & knowledge & mcp & gateway
 ```
 
 Arrows are logical dependencies on published contracts, not network permissions. aletia is a separate product; TAG uses it only through its published APIs.
@@ -49,16 +59,28 @@ This table is the canonical list. Visibility is **Public** or **Private**. Repos
 | `.github` | **Public** | Organization profile, engineering standards, reusable workflows, templates and community defaults | Active |
 | `.github-private` | Private | Member-only organization profile | Active |
 
-### New TAG repositories
+### TAG platform
 
-Created in phase R01. Each holds a scaffold only until its migration phase lands; none of their components is implemented or deployed yet.
+One owner per domain, in the same words as the [ownership table](standards/ARCHITECTURE.md#ownership). A **New** repository may already hold some implemented components; its own README gives the status of each. `tag-knowledge` holds none yet.
 
 | Repository | Visibility | Responsibility | Repository status |
 | --- | --- | --- | --- |
-| `tag-agents` | Private | Agent definitions and capability metadata, general-purpose agent execution and agent identity | New |
-| `tag-connectors` | Private | External provider APIs, provider credential custody and vendor adapters | New |
-| `tag-skills` | Private | Installable skills in the open Agent Skills format | New |
+| `tag-harness` | Private | Personal workspace experience: conversations, work, documents, organization context | Active |
+| `tag-backoffice` | Private | Finance, People and Governance business execution | Active |
+| `tag-agents` | Private | Agent definitions, capability metadata, generic agent execution, agent identity | New |
+| `tag-knowledge` | Private | The organization's knowledge, its open format (Open Knowledge Format, OKF) and the MCP server agents read it from and contribute to | New |
+| `tag-connectors` | Private | External provider communication, OAuth connection lifecycle, provider credential custody | New |
+| `tag-skills` | **Public** | Portable skills in the open Agent Skills format | Active |
 | `tag-mcp` | Private | Client-facing MCP servers: discovery, authorization metadata, routing and tool exposure | New |
+| `tag-agent-gateway` | Private | The agent gateway: one front door for model calls, MCP tool calls and agent-to-agent (A2A) calls | New |
+| `tag-platform` | Private | Shared infrastructure and deployment topology | Active |
+
+### Brand and website
+
+| Repository | Visibility | Responsibility | Repository status |
+| --- | --- | --- | --- |
+| `tag-brand` | Private | Brand mark, design tokens and guidelines | Active |
+| `tag-website` | Private | Marketing website | Active |
 
 ### Standalone products
 
@@ -66,29 +88,27 @@ Separate from TAG. TAG consumes them only through their published APIs.
 
 | Repository | Visibility | Responsibility | Repository status |
 | --- | --- | --- | --- |
-| `aletia` | Private | Standalone, blockchain-based trust and business-record product (parties, Nexuses, permissions, append-only ledger), separate from TAG. The mission lead will reorganize it around DeFi and on-chain use. TAG consumes it through its published APIs. | New |
+| `aletia` | Private | Trust and business records: parties, Nexuses, permissions, append-only ledger | Active |
 
-### Existing TAG repositories (kept and aligned)
+### Forks of open-source projects
 
 | Repository | Visibility | Responsibility | Repository status |
 | --- | --- | --- | --- |
-| `tag-harness` | Private | Personal workspace experience: conversations, work, documents, organization context | Active |
-| `tag-backoffice` | Private | Finance, People and Governance business execution | Active |
-| `tag-platform` | Private | Infrastructure as code, environments and deployment topology: the single infrastructure authority | Active |
-| `tag-brand` | Private | Brand mark and design tokens | Active |
-| `tag-website` | Private | Marketing website | Active |
+| `xero-mcp-server` | Private | MCP server for Xero, forked from `XeroAPI/xero-mcp-server`; source for `tag-connectors` and `tag-mcp` | Active |
+| `daytona` | **Public** | Unmodified fork of `daytonaio/daytona`, sandboxes for running AI-generated code | Not in scope |
+
+Private forks that are not in use are not listed.
 
 ### Legacy repositories
 
-Migration sources. They are preserved unchanged: not renamed, archived or deleted, and the reorganization does not commit to them.
+Migration sources. They are preserved: not renamed, archived or deleted.
 
 | Repository | Visibility | Responsibility | Repository status |
 | --- | --- | --- | --- |
 | `tag-mvp-ux` | Private | Original platform application; source for `aletia`, `tag-agents` and part of `tag-connectors` | Legacy source |
 | `TAG-Gateway` | Private | Original vendor gateway; primary source for `tag-connectors` | Legacy source |
-| `truss-interfaces` | Private | Original client and firm portals | Legacy source |
-| `xero-mcp-server` | Private | Original accounting-provider MCP server; source for `tag-connectors` and `tag-mcp` | Legacy source |
-| `truss-mobile` | Private | Original TRUSS mobile app; read-only migration source for the reorganization | Legacy source |
+| `truss-interfaces` | Private | Original client and firm portals; source for `tag-harness` | Legacy source |
+| `truss-mobile` | Private | Original TRUSS mobile app | Legacy source |
 | `cardano-api`, `escrow-plutus`, `marlowe-test`, `equipment-payment` | Private | 2022 experiments, not part of TAG | Not in scope |
 
 **Which repositories may be public.** Repositories are private by default. SDKs and other repositories meant for end users or external developers may be made public, each by its own ADR ([`standards/REPOSITORIES.md`](standards/REPOSITORIES.md#visibility)).
